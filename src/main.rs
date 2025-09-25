@@ -16,6 +16,8 @@ use dotenvy::{self, dotenv};
 use reqwest;
 use serde::{Deserialize, Serialize};
 use serde_json;
+use tower_http::trace::{self, TraceLayer};
+use tracing::{Level, info};
 
 static PORT: &str = "4000";
 static OMDB_BASE_URL: &str = "https://omdbapi.com";
@@ -42,11 +44,15 @@ struct MovieFormTemplate {
 #[tokio::main]
 async fn main() {
     dotenv().unwrap();
-    tracing_subscriber::fmt()
-        .with_max_level(tracing::Level::DEBUG)
-        .init();
+    tracing_subscriber::fmt().with_target(false).pretty().init();
+    // SimpleLogger::new().init().unwrap();
 
     let app = Router::new()
+        .layer(
+            TraceLayer::new_for_http()
+                .make_span_with(trace::DefaultMakeSpan::new().level(Level::INFO))
+                .on_response(trace::DefaultOnResponse::new().level(Level::INFO)),
+        )
         .route("/", get(root))
         .route("/submit", post(submit))
         .route("/select_movie", post(select_movie))
@@ -55,11 +61,12 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{}", PORT))
         .await
         .unwrap();
-    println!("Starting server on port {}", PORT);
+    info!("Starting server on port {}", PORT);
     axum::serve(listener, app).await.unwrap();
 }
 
 async fn root() -> Html<String> {
+    info!("/root");
     let template = HomeTemplate {
         movie: MovieData {
             title: "".to_string(),
@@ -78,9 +85,8 @@ struct Search {
 }
 
 async fn search(Form(search): Form<Search>) -> Html<String> {
+    info!("/search - {}", search.term);
     let results = load_movie_data(search.term).await;
-
-    println!("{:?}", results);
 
     let template = SearchResultsTemplate { results: results };
 
@@ -94,6 +100,10 @@ struct Select {
 }
 
 async fn select_movie(Form(select): Form<Select>) -> Html<String> {
+    info!(
+        "/select_movie - {} ({})",
+        select.movie_title, select.movie_year
+    );
     let template = MovieFormTemplate {
         movie: MovieData {
             title: select.movie_title,
@@ -112,6 +122,13 @@ fn save_file(
     filename: String,
     data: body::Bytes,
 ) -> Result<(), Box<dyn error::Error>> {
+    info!(
+        "save_file - {} ({}) /{} ({})",
+        title,
+        year,
+        filename,
+        data.len()
+    );
     let target_dir = env::var("TARGET_DIR")?;
     let extension = Path::new(&filename)
         .extension()
@@ -137,6 +154,7 @@ fn save_file(
 }
 
 async fn submit(mut multipart: Multipart) -> Html<String> {
+    info!("/submit");
     let mut title = "".to_string();
     let mut year = "".to_string();
     let mut data = body::Bytes::new();
