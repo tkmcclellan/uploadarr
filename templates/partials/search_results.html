@@ -1,0 +1,11 @@
+{% for result in results %}
+  <form>
+    <input name="movie_title" value="{{result.title}}" hidden>
+    <input name="movie_year" value="{{result.year}}" hidden>
+
+    <div class="search-result" hx-post="/select_movie" hx-target="#movie-form">
+        <img src="{{result.poster}}" height="75px" />
+        <span>{{result.title}} ({{result.year}})</span>
+    </div>
+  </form>
+{% endfor %}

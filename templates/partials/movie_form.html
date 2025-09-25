@@ -1,0 +1,9 @@
+<form hx-post="/submit" hx-target="#content" hx-encoding="multipart/form-data">
+  <label>Title: <input name="title" type="text" value="{{ movie.title }}">
+  <br />
+  <label>Year: <input name="year" type="text" value="{{ movie.year }}">
+  <br />
+  <label>Movie File: <input name="file" type="file">
+  <br />
+  <button type="submit">Submit</button>
+</form>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Uploadarr</h1>
+<div>
+  {% if status.is_some() %}
+    <p style="color: red">{{status.unwrap()}}</p>
+  {% endif %}
+
+  <form class="dropdown">
+    <label>
+      Search Movie: 
+      <input
+        name="term"
+        type="text"
+        hx-post="/search"
+        hx-trigger="input delay:400ms"
+        hx-target="#search-results"
+        placeholder="Search..."
+      />
+    </label>
+    <div id="search-results" class="dropdown-content"></div>
+  </form>
+
+  <br />
+
+  <div id="movie-form">
+    {% include "partials/movie_form.html" %}
+  </div>
+</div>
+{% endblock content %}

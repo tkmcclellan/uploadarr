@@ -1,0 +1,6 @@
+.git
+movies
+.gitignore
+docker-compose.yml
+Dockerfile
+target
