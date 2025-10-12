@@ -134,16 +134,18 @@ fn save_file(
         .extension()
         .and_then(OsStr::to_str)
         .unwrap();
+    let file_path = &Path::new(&target_dir).join(format!("{} ({})", &title, &year));
+    let title = &title.replace(" ", "_");
 
-    if !exists(&target_dir)? {
-        fs::create_dir(&target_dir)?;
+    if !exists(file_path)? {
+        fs::create_dir_all(file_path)?;
     }
 
     fs::write(
         format!(
             "{}/{} ({}).{}",
-            &target_dir,
-            &title.replace(" ", "_"),
+            file_path.to_string_lossy(),
+            title,
             &year,
             &extension
         ),
