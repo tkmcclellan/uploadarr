@@ -8,7 +8,7 @@ use std::{
 use askama::Template;
 use axum::{
     Form, Router, body,
-    extract::Multipart,
+    extract::{DefaultBodyLimit, Multipart},
     response::Html,
     routing::{get, post},
 };
@@ -56,7 +56,8 @@ async fn main() {
         .route("/", get(root))
         .route("/submit", post(submit))
         .route("/select_movie", post(select_movie))
-        .route("/search", post(search));
+        .route("/search", post(search))
+        .layer(DefaultBodyLimit::max(30 * 1024 * 1024 * 1024)); // 30 GB limit
 
     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{}", PORT))
         .await
