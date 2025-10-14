@@ -1,9 +1,34 @@
-<form hx-post="/submit" hx-target="#content" hx-encoding="multipart/form-data">
-  <label>Title: <input name="title" type="text" value="{{ movie.title }}">
+<form
+  id="form"
+  hx-post="/submit"
+  hx-target="#content"
+  hx-encoding="multipart/form-data"
+  hx-indicator="#progress-indicator"
+  hx-disabled-elt="#submit"
+>
+  <label>Title: <input name="title" type="text" value="{{ movie.title }}" /></label>
   <br />
-  <label>Year: <input name="year" type="text" value="{{ movie.year }}">
+  <label>Year: <input name="year" type="text" value="{{ movie.year }}" /></label>
   <br />
-  <label>Movie File: <input name="file" type="file">
+  <label>Movie File: <input name="file" type="file"></label>
   <br />
-  <button type="submit">Submit</button>
+  <div id="progress-indicator" class="htmx-indicator">
+    <progress id="progress" value=0 max=100></progress>
+    <p id="progress-text">0 MB / 0 MB</p>
+  </div>
+  <br />
+  <button id="submit" type="submit">Submit</button>
 </form>
+<script>
+  function toMB(number) {
+    return (number / 1_000_000.0).toFixed(2)
+  }
+
+  htmx.on('#form', 'htmx:xhr:progress', function(evt) {
+    const loaded = toMB(evt.detail.loaded);
+    const total = toMB(evt.detail.total);
+
+    htmx.find('#progress').setAttribute('value', loaded/total * 100)
+    htmx.find('#progress-text').innerText = `${loaded} MB / ${total} MB`
+  });
+</script>
